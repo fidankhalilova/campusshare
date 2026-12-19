@@ -1,14 +1,7 @@
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchAllPages } from "../api/fetchAllPages";
 import { getApiUserId, setApiUserId } from "../api/client";
-
-export const UserContext = createContext(null);
+import { UserContext } from "./userContextValue";
 
 export function UserProvider({ children }) {
   const [users, setUsers] = useState([]);
