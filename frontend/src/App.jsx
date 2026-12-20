@@ -1,16 +1,28 @@
-import { useEffect } from "react";
-import { api, setApiUserId } from "./api/client";
+import { Route, Routes } from "react-router-dom";
+import Layout from "./components/common/Layout";
+import ComingSoon from "./pages/ComingSoon";
+import NotFound from "./pages/NotFound";
+
 export default function App() {
-  useEffect(() => {
-    api
-      .get("/users")
-      .then((r) => {
-        console.log(r);
-        setApiUserId(r.data[0].id);
-        return api.get("/users/me");
-      })
-      .then(console.log)
-      .catch(console.error);
-  }, []);
-  return <p>check the console</p>;
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<ComingSoon title="Discovery" />} />
+        <Route path="/listings/:id" element={<ComingSoon title="Listing details" />} />
+        <Route path="/listings/:id/request" element={<ComingSoon title="Request" />} />
+        <Route path="/favourites" element={<ComingSoon title="Favourites" />} />
+        <Route path="/profile" element={<ComingSoon title="My profile" />} />
+        <Route path="/users/:id" element={<ComingSoon title="Public profile" />} />
+        <Route path="/my-listings" element={<ComingSoon title="My listings" />} />
+        <Route path="/my-listings/new" element={<ComingSoon title="New listing" />} />
+        <Route path="/my-listings/:id/edit" element={<ComingSoon title="Edit listing" />} />
+        <Route path="/transactions" element={<ComingSoon title="Transactions" />} />
+        <Route path="/transactions/:id" element={<ComingSoon title="Transaction details" />} />
+        <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
+        <Route path="/bundle" element={<ComingSoon title="Bundle planner" />} />
+        <Route path="/messages" element={<ComingSoon title="Messages" />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
 }

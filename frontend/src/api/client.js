@@ -9,6 +9,8 @@ export function setApiUserId(id) {
     else localStorage.removeItem(USER_KEY);
 }
 
+export const getApiUserId = () => currentUserId;
+
 export class ApiError extends Error {
     constructor(status, code, message, details) {
         super(message);
