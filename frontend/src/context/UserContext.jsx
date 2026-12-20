@@ -63,12 +63,18 @@ export function UserProvider({ children }) {
   );
 
   // children only render once a user is selected
-  if (status === "loading") return <p role="status">Loading users…</p>;
-  if (status === "error")
+    if (status === "loading")
+    return <p role="status" className="p-8 text-center text-gray-500">Loading users…</p>;
+    if (status === "error")
     return (
-      <div role="alert">
-        <p>Could not load users: {error?.message}</p>
-        <button onClick={reload}>Try again</button>
+      <div role="alert" className="mx-auto mt-8 max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+        <p className="text-red-800">Could not load users: {error?.message}</p>
+        <button
+          onClick={reload}
+          className="mt-4 rounded bg-red-700 px-4 py-2 text-white hover:bg-red-800"
+        >
+          Try again
+        </button>
       </div>
     );
 

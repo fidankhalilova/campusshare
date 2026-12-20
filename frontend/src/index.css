@@ -1,31 +1,15 @@
-body { 
-  margin: 0; 
-  font-family: system-ui, sans-serif; 
-  line-height: 1.5; 
+@import "tailwindcss";
+
+/* Base styles only. Layout and colours come from Tailwind classes in components. */
+body {
+  margin: 0;
+  background: #f8fafc; /* slate-50 */
+  color: #0f172a; /* slate-900 */
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
-.app-header { 
-  display: flex; 
-  gap: 1rem; 
-  align-items: center; 
-  flex-wrap: wrap; 
-  padding: 0.75rem 1rem; 
-  border-bottom: 1px solid #ccc; 
-}
-.app-header nav { 
-  display: flex; 
-  gap: 0.75rem; 
-  flex-wrap: wrap; 
-  flex: 1; 
-}
-.app-header a.active { 
-  font-weight: 700; 
-}
-.brand { 
-  font-weight: 700; 
-  text-decoration: none; 
-}
-main { 
-  padding: 1rem; 
-  max-width: 1100px; 
-  margin: 0 auto; 
+
+/* Visible keyboard focus everywhere (T19). */
+:focus-visible {
+  outline: 2px solid #2563eb; /* blue-600 */
+  outline-offset: 2px;
 }
