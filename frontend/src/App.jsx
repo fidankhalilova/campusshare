@@ -2,12 +2,13 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/common/Layout";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
+import Discovery from "./pages/Discovery";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<ComingSoon title="Discovery" />} />
+        <Route path="/" element={<Discovery />} />
         <Route path="/listings/:id" element={<ComingSoon title="Listing details" />} />
         <Route path="/listings/:id/request" element={<ComingSoon title="Request" />} />
         <Route path="/favourites" element={<ComingSoon title="Favourites" />} />

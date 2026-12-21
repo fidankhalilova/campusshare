@@ -11,6 +11,8 @@ export function setApiUserId(id) {
 
 export const getApiUserId = () => currentUserId;
 
+export const assetUrl = (path) => !path ? "" : path.startsWith("http") ? path : new URL(BASE).origin + path;
+
 export class ApiError extends Error {
     constructor(status, code, message, details) {
         super(message);
