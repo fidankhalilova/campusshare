@@ -1,5 +1,15 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useUser } from "../../hooks/useUser";
+import UserSwitcher from "./UserSwitcher";
+
+const NAV_ITEMS = [
+  { to: "/", label: "Discover" },
+  { to: "/favourites", label: "Favourites", role: "consumer" },
+  { to: "/my-listings", label: "My listings", role: "provider" },
+  { to: "/transactions", label: "Transactions" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/profile", label: "Profile" },
+];
 
 const linkClass = ({ isActive }) =>
   `rounded px-2 py-1 text-sm hover:bg-gray-100 ${
@@ -8,6 +18,10 @@ const linkClass = ({ isActive }) =>
 
 export default function Layout() {
   const { currentUser } = useUser();
+  const links = NAV_ITEMS.filter(
+    (item) => !item.role || currentUser.roles.includes(item.role),
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="flex flex-wrap items-center gap-3 border-b border-gray-200 bg-white px-4 py-3">
@@ -15,14 +29,18 @@ export default function Layout() {
           CampusShare
         </NavLink>
         <nav aria-label="Main" className="flex flex-1 flex-wrap gap-1">
-          <NavLink to="/" className={linkClass}>Discover</NavLink>
-          <NavLink to="/favourites" className={linkClass}>Favourites</NavLink>
-          <NavLink to="/my-listings" className={linkClass}>My listings</NavLink>
-          <NavLink to="/transactions" className={linkClass}>Transactions</NavLink>
-          <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
-          <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+          {links.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={linkClass}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
-        <span className="text-sm text-gray-600">{currentUser.name}</span>
+        <UserSwitcher />
       </header>
       <main className="mx-auto max-w-5xl p-4">
         <Outlet key={currentUser.id} />
