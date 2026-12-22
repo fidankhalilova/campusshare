@@ -3,7 +3,17 @@ import { assetUrl } from "../../api/client";
 import { formatAzn } from "../../utils/money";
 
 export default function ListingCard({ listing, action }) {
-  const { id, title, images, price, pricingUnit, quantity, availableQuantity, attributes, requestable } = listing;
+  const {
+    id,
+    title,
+    images,
+    price,
+    pricingUnit,
+    quantity,
+    availableQuantity,
+    attributes,
+    requestable,
+  } = listing;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
