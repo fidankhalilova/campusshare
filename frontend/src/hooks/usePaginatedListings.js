@@ -1,26 +1,14 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import { useFetch } from "./useFetch";
+import { buildListingQuery } from "../utils/listingFilters";
 
-/**
- * Server-side paginated listings.
- * filters: { search, categoryId, minPrice, maxPrice, available, condition, startDate, endDate, maxRentalDays, sort, order }
- */
-export function usePaginatedListings(filters, limit = 12) {
-  const [page, setPage] = useState(1);
-
-  // reset to page 1 when the criteria change (M02.06) by adjusting state during render
-  const filtersKey = JSON.stringify(filters);
-  const [prevKey, setPrevKey] = useState(filtersKey);
-  if (prevKey !== filtersKey) {
-    setPrevKey(filtersKey);
-    setPage(1);
-  }
-
-  const { data, pagination, loading, error, refetch } = useFetch("/listings", {
-    ...filters,
-    page,
-    limit,
-  });
-
-  return { listings: data ?? [], pagination, page, setPage, loading, error, refetch };
+/** Server-side paginated listings for the given filters, sort and page. */
+export function usePaginatedListings({ filters, sort, page, limit = 12 }) {
+    const { params, errors } = useMemo(() => buildListingQuery(filters, sort), [filters, sort]);
+    const { data, pagination, loading, error, refetch } = useFetch("/listings", {
+        ...params,
+        page,
+        limit,
+    });
+    return { listings: data ?? [], pagination, loading, error, refetch, filterErrors: errors };
 }
