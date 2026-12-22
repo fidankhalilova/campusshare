@@ -3,6 +3,7 @@ import Layout from "./components/common/Layout";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 import Discovery from "./pages/Discovery";
+import Favourites from "./pages/Favourites";
 
 export default function App() {
   return (
@@ -11,7 +12,7 @@ export default function App() {
         <Route path="/" element={<Discovery />} />
         <Route path="/listings/:id" element={<ComingSoon title="Listing details" />} />
         <Route path="/listings/:id/request" element={<ComingSoon title="Request" />} />
-        <Route path="/favourites" element={<ComingSoon title="Favourites" />} />
+        <Route path="/favourites" element={<Favourites />} />
         <Route path="/profile" element={<ComingSoon title="My profile" />} />
         <Route path="/users/:id" element={<ComingSoon title="Public profile" />} />
         <Route path="/my-listings" element={<ComingSoon title="My listings" />} />
