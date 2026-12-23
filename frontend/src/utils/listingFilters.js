@@ -5,6 +5,22 @@
 // `available` is the boolean true or missing. Empty fields are removed ("clean").
 // filtersToApiParams() turns it into valid GET /listings query params (prices -> qəpik).
 
+export const FILTER_KEYS = [
+  "search", "categoryId", "minPrice", "maxPrice", "available",
+  "condition", "startDate", "endDate", "maxRentalDays",
+];
+
+export const DEFAULT_SORT = "createdAt:desc";
+
+export const SORT_OPTIONS = [
+  { value: "createdAt:desc", label: "Newest first" },
+  { value: "price:asc", label: "Price: low to high" },
+  { value: "price:desc", label: "Price: high to low" },
+  { value: "title:asc", label: "Title: A to Z" },
+  { value: "updatedAt:desc", label: "Recently updated" },
+];
+
+
 import { aznToQepik } from './money.js'
 
 export const CONDITIONS = ['new', 'excellent', 'good', 'fair', 'poor'] // same list as backend/src/validation.js
@@ -60,4 +76,34 @@ export function filtersToApiParams(filters) {
     params.endDate = f.endDate
   }
   return params
+}
+
+/**
+ * filters: object of strings ("" = not set); sort: "field:order".
+ * Returns the API params plus validation errors.
+ */
+export function buildListingQuery(filters, sort = DEFAULT_SORT) {
+  const errors = {};
+  const { startDate, endDate, minPrice, maxPrice } = filters;
+
+  if (Boolean(startDate) !== Boolean(endDate)) {
+    errors.dates = "Choose both a start and an end date.";
+  } else if (startDate && startDate > endDate) {
+    errors.dates = "The end date must be on or after the start date.";
+  }
+  if (minPrice !== "" && maxPrice !== "" && Number(minPrice) > Number(maxPrice)) {
+    errors.price = "Minimum price cannot be higher than maximum price.";
+  }
+
+  const params = {};
+  FILTER_KEYS.forEach((key) => {
+    if (filters[key] !== "" && filters[key] != null) params[key] = filters[key];
+  });
+  if (errors.dates) { delete params.startDate; delete params.endDate; }
+  if (errors.price) { delete params.minPrice; delete params.maxPrice; }
+
+  const [field, order] = sort.split(":");
+  params.sort = field;
+  params.order = order;
+  return { params, errors };
 }
