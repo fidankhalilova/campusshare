@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { FavouritesProvider } from "../../context/FavouritesContext";
 import { useUser } from "../../hooks/useUser";
 import UserSwitcher from "./UserSwitcher";
 
@@ -43,7 +44,9 @@ export default function Layout() {
         <UserSwitcher />
       </header>
       <main className="mx-auto max-w-5xl p-4">
-        <Outlet key={currentUser.id} />
+        <FavouritesProvider key={currentUser.id} userId={currentUser.id}>
+          <Outlet />
+        </FavouritesProvider>
       </main>
     </div>
   );
