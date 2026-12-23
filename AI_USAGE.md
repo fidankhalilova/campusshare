@@ -5,5 +5,7 @@
 | 20 Dec 2026 / Arturan | Claude Code / status badge, money, rating | Main ideas: colour lookup object in StatusBadge (simpler than many if statements); amount / 100 with toFixed(2) in Money (backend sends prices in qəpik); aria-label on the stars (so screen readers can read the rating) | 
 | 21 Dec 2026 / Fidan | Claude / user switcher and useFetch | Mapping over tags and users, optimizing nav elements in one place, and `useFetch` logic | Tested switching, persistence, role links and fetch states manually |
 | 21 Dec 2026 / Fidan | Claude / discovery page | Help with building `usePaginatedListings` hook, `ListingCard` structure, and temporary spinner, error message, and empty state placeholders | Tested paging, loading, error, empty states and images manually |
-
-
+| 21 Dec 2026 / Nuran | Claude / Tailwind v4 & PR draft | Checked Tailwind v4 Vite plugin wiring and drafted initial PR notes | Reviewed `vite.config.js` and `index.css`, ran `npm run build`, checked utility class rendering |
+| 21 Dec 2026 / Nuran | Claude / pricing utils & PR draft | Sanity-checked `qəpik` formatting and inclusive rental-day math; drafted PR notes | Ran `npm --prefix frontend test` and `npm run lint` across boundary and invalid-date cases |
+| 22 Dec 2026 / Nuran | Claude / common UI ARIA & PR draft | Verified `role="alert"`, `role="status"`, and label/input semantics; drafted PR notes | Rendered components in scratch view, checked keyboard Tab/label focus, ran `npm run lint` |
+| 23 Dec 2026 / Nuran | Claude / filter helpers, debounce hook & PR draft | Checked `filtersToApiParams` range/qəpik logic, `useDebouncedValue` hook wiring, and drafted PR notes | Reviewed `FilterBar.jsx`, `listingFilters.js`, and `useDebouncedValue.js`, ran `npm test`, and verified empty/date-range/price-filter UI behavior |
