@@ -1,3 +1,4 @@
+import FavouriteButton from "../components/listings/FavouriteButton";
 import ListingCard from "../components/listings/ListingCard";
 import FilterBar from "../components/listings/FilterBar";
 import SortSelect from "../components/listings/SortSelect";
@@ -43,7 +44,7 @@ export default function Discovery() {
         <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
           {listings.map((listing) => (
             <li key={listing.id}>
-              <ListingCard listing={listing} />
+              <ListingCard listing={listing} action={<FavouriteButton listingId={listing.id} />} />
             </li>
           ))}
         </ul>
