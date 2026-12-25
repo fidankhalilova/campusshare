@@ -118,3 +118,38 @@ collection as an empty list, so existing data still loads. The new paths are add
 - **Bonus 3 (messaging):** a dispute has one short reason and is not a conversation, so the features do not overlap.
 - **Existing API:** no current field or endpoint is changed or removed.
 - **Privacy:** the public passport shows only numbers, without names, notes or dispute reasons.
+
+## P09 Acceptance criteria
+
+1. The provider of a transaction with status `confirmed` or `in_progress` can save a collection check (four true/false fields and an optional note of at most 500 characters). Both participants see it on the transaction details page.
+2. Only the provider can create a check. A consumer attempt shows a permission error. A second check for the same stage, and a return check without a collection check, are rejected with a clear message.
+3. The consumer can Agree, or Dispute with a reason. A dispute without a reason is rejected and the form shows the error. An answer cannot be changed afterwards.
+4. After both checks exist, the comparison marks every field that was true at collection and false at return as "New problem". For example, "All parts included" going from Yes to No is marked.
+5. Listing details show the passport numbers (checked returns, returns with no new problems, disputed). They match `GET /listings/:id/passport` and contain no names, notes or dispute reasons.
+6. A disputed transaction is counted as disputed and never as damage.
+7. Mandatory behaviour is unchanged. Collecting and returning work with no checks at all, the existing 64 backend tests still pass, new tests cover each validation rule in P07, and an older data file without `conditionReports` still loads.
+8. Every new component shows loading, empty, validation and error states.
+
+## P10 Individual work distribution
+
+| Member | Responsibility |
+|---|---|
+| Nuran (lead) | Backend: `conditionReports` entity, four endpoints, validation, OpenAPI and tests. Frontend API client `api/conditionReports.js` |
+| Arturan | `ConditionForm` and `ConditionReport` on the transaction details page (provider check, consumer Agree and Dispute) |
+| Fidan | `ConditionCompare` (side by side, "New problem" marking), `ItemPassport` on listing details, demo steps and testing notes |
+
+Each member reviews and merges at least one of the others' pull requests, as for all features.
+
+## P11 Implementation and testing timeline
+
+| Date | Work |
+|---|---|
+| Until approval | No implementation. Proposal revisions only. |
+| Thu 31 Dec | Backend: entity, endpoints, validation, tests, OpenAPI (Nuran) |
+| Fri 1 Jan | API client; `ConditionForm` started (Arturan); backend finished |
+| Sat 2 Jan | `ConditionReport`, `ConditionCompare`, `ItemPassport` merged. Feature freeze at the end of the day |
+| Sun 3 Jan | Bug fixes and cross-testing against every P09 criterion |
+| Mon 4 Jan | Demo instructions and testing report entries |
+| Tue 5 Jan | Final run on a clean clone |
+
+If approval arrives after 30 December, the same order applies and the dates shift by the same number of days. The `ItemPassport` section on listing details is built last and dropped first, because the transaction-level checks are the core of the extension.
