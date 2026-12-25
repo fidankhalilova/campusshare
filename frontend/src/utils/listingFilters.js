@@ -1,9 +1,4 @@
-// Filter helpers shared by FilterBar and the Discovery page.
-//
-// UI filter object (all values are strings, exactly as the user typed them, prices in AZN):
-//   { search, categoryId, minPrice, maxPrice, available, condition, maxRentalDays, startDate, endDate }
-// `available` is the boolean true or missing. Empty fields are removed ("clean").
-// filtersToApiParams() turns it into valid GET /listings query params (prices -> qəpik).
+import { aznToQepik } from './money.js'
 
 export const FILTER_KEYS = [
   "search", "categoryId", "minPrice", "maxPrice", "available",
@@ -19,9 +14,7 @@ export const SORT_OPTIONS = [
   { value: "title:asc", label: "Title: A to Z" },
   { value: "updatedAt:desc", label: "Recently updated" },
 ];
-
-
-import { aznToQepik } from './money.js'
+const isSet = (v) => v !== "" && v != null;
 
 export const CONDITIONS = ['new', 'excellent', 'good', 'fair', 'poor'] // same list as backend/src/validation.js
 
@@ -91,16 +84,26 @@ export function buildListingQuery(filters, sort = DEFAULT_SORT) {
   } else if (startDate && startDate > endDate) {
     errors.dates = "The end date must be on or after the start date.";
   }
-  if (minPrice !== "" && maxPrice !== "" && Number(minPrice) > Number(maxPrice)) {
+
+  const badPrice = [minPrice, maxPrice].some(
+    (v) => isSet(v) && (!Number.isFinite(Number(v)) || Number(v) < 0)
+  );
+  if (badPrice) {
+    errors.price = "Prices must be numbers, zero or more.";
+  } else if (isSet(minPrice) && isSet(maxPrice) && Number(minPrice) > Number(maxPrice)) {
     errors.price = "Minimum price cannot be higher than maximum price.";
   }
 
   const params = {};
   FILTER_KEYS.forEach((key) => {
-    if (filters[key] !== "" && filters[key] != null) params[key] = filters[key];
+    if (isSet(filters[key])) params[key] = filters[key];
   });
   if (errors.dates) { delete params.startDate; delete params.endDate; }
   if (errors.price) { delete params.minPrice; delete params.maxPrice; }
+
+  ["minPrice", "maxPrice"].forEach((key) => {
+    if (key in params) params[key] = aznToQepik(params[key]);
+  });
 
   const [field, order] = sort.split(":");
   params.sort = field;

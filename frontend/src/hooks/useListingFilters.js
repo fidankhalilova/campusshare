@@ -35,19 +35,41 @@ export function useListingFilters() {
     [setSearchParams]
   );
 
-  const setPage = useCallback(
-    (p) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (p <= 1) next.delete("page");
-        else next.set("page", String(p));
-        return next;
-      });
-    },
-    [setSearchParams]
-  );
+    const replaceFilters = useCallback(
+        (nextFilters) => {
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    FILTER_KEYS.forEach((key) => {
+                        const value = nextFilters[key];
+                        if (value === "" || value == null || value === false) next.delete(key);
+                        else next.set(key, String(value));
+                    });
+                    next.delete("page");
+                    return next;
+                },
+                { replace: true }
+            );
+        },
+        [setSearchParams]
+    );
+
+    const setPage = useCallback(
+        (p, { replace = false } = {}) => {
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    if (p <= 1) next.delete("page");
+                    else next.set("page", String(p));
+                    return next;
+                },
+                { replace }
+            );
+        },
+        [setSearchParams]
+    );
 
   const resetFilters = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
 
-  return { filters, sort, page, hasCriteria, setFilters, setPage, resetFilters };
+    return { filters, sort, page, hasCriteria, setFilters, replaceFilters, setPage, resetFilters };
 }
