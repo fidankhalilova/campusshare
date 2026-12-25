@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../common/EmptyState";
 import { useUser } from "../../hooks/useUser";
 
-export default function ReviewList({ reviews }) {
+export default function ReviewList({ reviews, currentUserId, onEdit }) {
   const { users } = useUser();
 
   if (reviews.length === 0)
@@ -19,9 +19,20 @@ export default function ReviewList({ reviews }) {
             <Link to={`/users/${review.authorId}`} className="font-medium hover:underline">
               {authorName(review.authorId)}
             </Link>
-            <time dateTime={review.createdAt} className="text-sm text-gray-500">
-              {new Date(review.createdAt).toLocaleDateString()}
-            </time>
+            <div className="flex items-center gap-3">
+              {onEdit && review.authorId === currentUserId && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(review.id)}
+                  className="text-sm text-blue-700 underline"
+                >
+                  Edit
+                </button>
+              )}
+              <time dateTime={review.createdAt} className="text-sm text-gray-500">
+                {new Date(review.createdAt).toLocaleDateString()}
+              </time>
+            </div>
           </div>
           <p aria-label={`${review.rating} out of 5`} className="text-yellow-500">
             {"★".repeat(review.rating)}
