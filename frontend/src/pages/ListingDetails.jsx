@@ -6,6 +6,7 @@ import Spinner from '../components/common/Spinner.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
 import AvailabilityList from '../components/listings/AvailabilityList.jsx'
+import FavouriteButton from '../components/listings/FavouriteButton.jsx'
 import { formatAzn } from '../utils/money.js'
 import { resolveImageUrl } from '../utils/images.js'
 
@@ -66,7 +67,10 @@ export default function ListingDetails() {
   return (
     <article className="mx-auto max-w-5xl p-4">
       <Link to="/" className="text-sm text-blue-700 underline">← All listings</Link>
-      <h1 className="mt-2 text-2xl font-bold">{listing.title}</h1>
+      <div className="mt-2 flex items-center gap-3">
+        <h1 className="text-2xl font-bold">{listing.title}</h1>
+        <FavouriteButton listingId={listing.id} />
+      </div>
 
       <div className="mt-3 grid gap-2">
         {listing.status === 'archived' && (
