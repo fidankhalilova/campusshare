@@ -7,6 +7,8 @@ import Discovery from "./pages/Discovery";
 import Favourites from "./pages/Favourites";
 import Profile from "./pages/Profile";
 import ListingDetails from "./pages/ListingDetails";
+import Transactions from "./pages/Transactions";
+import TransactionDetails from "./pages/TransactionDetails";
 
 export default function App() {
   return (
@@ -21,8 +23,8 @@ export default function App() {
         <Route path="/my-listings" element={<ComingSoon title="My listings" />} />
         <Route path="/my-listings/new" element={<ComingSoon title="New listing" />} />
         <Route path="/my-listings/:id/edit" element={<ComingSoon title="Edit listing" />} />
-        <Route path="/transactions" element={<ComingSoon title="Transactions" />} />
-        <Route path="/transactions/:id" element={<ComingSoon title="Transaction details" />} />
+        <Route path="/transactions" element={<Transactions />} />
+        <Route path="/transactions/:id" element={<TransactionDetails />} />
         <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
         <Route path="/bundle" element={<ComingSoon title="Bundle planner" />} />
         <Route path="/messages" element={<ComingSoon title="Messages" />} />

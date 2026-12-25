@@ -25,3 +25,15 @@ export function isOverdue(transaction, currentDate = today()) {
   const endDate = transaction.requestDetails.endDate
   return transaction.status === 'in_progress' && compareDates(endDate, currentDate) < 0
 }
+
+// '2026-12-18T12:43:41.970Z' -> '18 Dec 2026, 16:43' (Baku time)
+export function formatDateTime(dateTime) {
+  return new Date(dateTime).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Baku',
+  })
+}
