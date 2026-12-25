@@ -7,15 +7,22 @@ import ErrorMessage from "../components/common/ErrorMessage";
 import EmptyState from "../components/common/EmptyState";
 import Pagination from "../components/common/Pagination";
 import { useFetch } from "../hooks/useFetch";
+import { useEffect } from "react";
 import { useListingFilters } from "../hooks/useListingFilters";
 import { usePaginatedListings } from "../hooks/usePaginatedListings";
 
 export default function Discovery() {
-  const { filters, sort, page, hasCriteria, setFilters, setPage, resetFilters } = useListingFilters();
+  const { filters, sort, page, hasCriteria, setFilters, replaceFilters, setPage, resetFilters } = useListingFilters();
   const { data: categories } = useFetch("/categories");
   const { listings, pagination, loading, error, refetch, filterErrors } = usePaginatedListings({
     filters, sort, page,
   });
+
+  useEffect(() => {
+    if (!loading && pagination && pagination.totalPages > 0 && page > pagination.totalPages) {
+      setPage(pagination.totalPages, { replace: true });
+    }
+  }, [loading, pagination, page, setPage]);
 
   const changePage = (p) => {
     setPage(p);
@@ -59,7 +66,7 @@ export default function Discovery() {
     <section aria-busy={loading}>
       <h1 className="mb-4 text-2xl font-semibold">Discover</h1>
 
-      <FilterBar filters={filters} categories={categories ?? []} onChange={setFilters} />
+      <FilterBar filters={filters} categories={categories ?? []} onChange={replaceFilters} />
 
       {Object.values(filterErrors).map((message) => (
         <p key={message} role="alert" className="mt-2 text-sm text-red-700">{message}</p>
