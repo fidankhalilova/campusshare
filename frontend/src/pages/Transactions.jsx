@@ -3,7 +3,9 @@ import EmptyState from "../components/common/EmptyState";
 import ErrorMessage from "../components/common/ErrorMessage";
 import Pagination from "../components/common/Pagination";
 import Spinner from "../components/common/Spinner";
+import NeedsAttention from "../components/transactions/NeedsAttention";
 import TransactionRow from "../components/transactions/TransactionRow";
+import { useAllTransactions } from "../hooks/useAllTransactions";
 import { useFetch } from "../hooks/useFetch";
 import { useUser } from "../hooks/useUser";
 import { STATUS_LABELS } from "../utils/statuses";
@@ -27,6 +29,9 @@ export default function Transactions() {
     limit: 10,
   });
 
+  // The attention list needs all transactions, not only the page below.
+  const all = useAllTransactions();
+
   function changeRole(newRole) {
     setRole(newRole);
     setPage(1);
@@ -40,6 +45,16 @@ export default function Transactions() {
   return (
     <section>
       <h1 className="mb-4 text-2xl font-semibold">Transactions</h1>
+
+      {!all.loading && !all.error && <NeedsAttention transactions={all.transactions} />}
+      {all.error && (
+        <ErrorMessage
+          title="Could not load what needs your attention"
+          message={all.error.message}
+          onRetry={all.refetch}
+          className="mb-6"
+        />
+      )}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
