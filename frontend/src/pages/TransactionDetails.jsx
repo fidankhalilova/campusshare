@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { api } from "../api/client";
 import ErrorMessage from "../components/common/ErrorMessage";
 import Money from "../components/common/Money";
 import Spinner from "../components/common/Spinner";
 import StatusBadge from "../components/common/StatusBadge";
+import OverdueLabel from "../components/transactions/OverdueLabel";
 import StatusHistory from "../components/transactions/StatusHistory";
+import TransactionActions from "../components/transactions/TransactionActions";
 import { useFetch } from "../hooks/useFetch";
 import { useUser } from "../hooks/useUser";
+import { statusChangeErrorText } from "../utils/apiErrors";
 import { formatDate } from "../utils/dates";
 import { rentalDays } from "../utils/pricing";
 import NotFound from "./NotFound";
@@ -14,6 +19,22 @@ export default function TransactionDetails() {
   const { id } = useParams();
   const { users } = useUser();
   const { data: transaction, loading, error, refetch } = useFetch(`/transactions/${id}`);
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState("");
+
+  async function changeStatus(status, reason) {
+    setSaving(true);
+    setActionError("");
+    try {
+      // An empty reason is not sent.
+      await api.patch(`/transactions/${id}/status`, { status, reason: reason || undefined });
+    } catch (err) {
+      setActionError(statusChangeErrorText(err));
+    } finally {
+      setSaving(false);
+      refetch(); // also after an error, because someone else may have changed the status
+    }
+  }
 
   if (loading) return <Spinner label="Loading transaction…" />;
   if (error?.status === 404) return <NotFound />;
@@ -32,7 +53,11 @@ export default function TransactionDetails() {
       <div className="my-4 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{listingSnapshot.title}</h1>
         <StatusBadge status={transaction.status} />
+        <OverdueLabel transaction={transaction} />
       </div>
+
+      <ErrorMessage title="The status was not changed" message={actionError} className="mb-4" />
+      <TransactionActions transaction={transaction} saving={saving} onAction={changeStatus} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-gray-200 bg-white p-4">
