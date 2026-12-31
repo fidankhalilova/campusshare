@@ -3,6 +3,7 @@ import { useUser } from "../../hooks/useUser";
 import { formatDate } from "../../utils/dates";
 import Money from "../common/Money";
 import StatusBadge from "../common/StatusBadge";
+import OverdueLabel from "./OverdueLabel";
 
 // One transaction in the list. Clicking it opens the details page.
 export default function TransactionRow({ transaction }) {
@@ -30,6 +31,7 @@ export default function TransactionRow({ transaction }) {
       </div>
       <div className="flex items-center gap-3">
         <Money amount={totalPrice} />
+        <OverdueLabel transaction={transaction} />
         <StatusBadge status={status} />
       </div>
     </Link>
