@@ -7,6 +7,7 @@ import Discovery from "./pages/Discovery";
 import Favourites from "./pages/Favourites";
 import Profile from "./pages/Profile";
 import ListingDetails from "./pages/ListingDetails";
+import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import TransactionDetails from "./pages/TransactionDetails";
 
@@ -25,7 +26,7 @@ export default function App() {
         <Route path="/my-listings/:id/edit" element={<ComingSoon title="Edit listing" />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/transactions/:id" element={<TransactionDetails />} />
-        <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/bundle" element={<ComingSoon title="Bundle planner" />} />
         <Route path="/messages" element={<ComingSoon title="Messages" />} />
         <Route path="*" element={<NotFound />} />
