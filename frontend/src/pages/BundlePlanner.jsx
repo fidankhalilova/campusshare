@@ -3,13 +3,28 @@ import BundlePeriodForm from "../components/bundle/BundlePeriodForm";
 import BundleTable from "../components/bundle/BundleTable";
 import EmptyState from "../components/common/EmptyState";
 import { useBundle } from "../hooks/useBundle";
+import { useBundleCheck } from "../hooks/useBundleCheck";
 import { useBundleListings } from "../hooks/useBundleListings";
 import { useUser } from "../hooks/useUser";
+import { bundleTotals } from "../utils/bundle";
+import { inclusiveDays, validatePeriod } from "../utils/calendar";
 
 export default function BundlePlanner() {
-  const { isConsumer } = useUser();
+  const { currentUser, isConsumer } = useUser();
   const { items, startDate, endDate, removeItem, setQuantity, setPeriod, clear } = useBundle();
   const { byId } = useBundleListings(items.map((i) => i.listingId));
+
+  const periodError = validatePeriod(startDate, endDate);
+  const days = inclusiveDays(startDate, endDate);
+  const { checks, loading: checking, refetch } = useBundleCheck({
+    items,
+    listingsById: byId,
+    startDate,
+    endDate,
+    currentUserId: currentUser.id,
+    enabled: !periodError,
+  });
+  const totals = bundleTotals(items.map((i) => checks[i.listingId]).filter(Boolean));
 
   if (!isConsumer)
     return <EmptyState title="Bundles are for consumers" message="Switch to a user who can rent resources." />;
@@ -41,13 +56,30 @@ export default function BundlePlanner() {
         />
       ) : (
         <>
+          <BundlePeriodForm startDate={startDate} endDate={endDate} onChange={setPeriod} />
+          {periodError && (
+            <p className="text-sm text-gray-600">Choose a valid rental period to see availability and costs.</p>
+          )}
           <BundleTable
             items={items}
             listingsById={byId}
+            checksById={periodError ? undefined : checks}
+            checking={checking}
+            totals={periodError ? undefined : totals}
+            days={days}
             onQuantityChange={setQuantity}
             onRemove={removeItem}
           />
-          <BundlePeriodForm startDate={startDate} endDate={endDate} onChange={setPeriod} />
+          {!periodError && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <p className="text-gray-600">
+                Costs are estimates. The backend sets the final price when a request is created.
+              </p>
+              <button type="button" onClick={refetch} className="text-blue-700 underline">
+                Check availability again
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>
