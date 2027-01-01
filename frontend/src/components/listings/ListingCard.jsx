@@ -13,6 +13,7 @@ export default function ListingCard({ listing, action }) {
     availableQuantity,
     attributes,
     requestable,
+    footer
   } = listing;
 
   return (
@@ -45,6 +46,7 @@ export default function ListingCard({ listing, action }) {
             Unavailable
           </span>
         )}
+        {footer && <div className="mt-auto pt-1">{footer}</div>}
       </div>
     </article>
   );
