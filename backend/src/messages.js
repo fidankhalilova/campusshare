@@ -18,12 +18,17 @@ export function messageRoutes({ store, clock, identity }) {
     return { user, conversation };
   };
 
-  // What the client receives: the conversation with its title and last message.
-  const view = (db, conversation) => {
+  // Messages from the other person that this user has not read yet.
+  const unread = (db, conversation, user) => db.messages.filter(row =>
+    row.conversationId === conversation.id && row.senderId !== user.id && row.readAt === null);
+
+  // What the client receives: the conversation with its title, last message and unread count.
+  const view = (db, conversation, user) => {
     const messages = db.messages.filter(row => row.conversationId === conversation.id);
     return { ...conversation,
       listingTitle: get(db.listings, conversation.listingId).title,
-      lastMessage: messages.at(-1) ?? null };
+      lastMessage: messages.at(-1) ?? null,
+      unreadCount: unread(db, conversation, user).length };
   };
 
   handle('get', '/conversations', (req, res) => {
@@ -32,14 +37,14 @@ export function messageRoutes({ store, clock, identity }) {
     const q = query(req.query, pageRules);
     const rows = db.conversations
       .filter(row => row.participantIds.includes(user.id))
-      .map(row => view(db, row));
+      .map(row => view(db, row, user));
     res.json(paginate(rows, q, 'updatedAt'));
   });
 
   handle('get', '/conversations/:id', (req, res) => {
     const db = store.read();
-    const { conversation } = open(req, db);
-    res.json({ data: view(db, conversation) });
+    const { user, conversation } = open(req, db);
+    res.json({ data: view(db, conversation, user) });
   });
 
   // Starts a conversation, or returns the existing one, so there are no duplicates.
@@ -65,7 +70,7 @@ export function messageRoutes({ store, clock, identity }) {
 
       const existing = db.conversations.find(row => row.listingId === listing.id &&
         row.transactionId === (transactionId ?? null) && participantIds.every(key => row.participantIds.includes(key)));
-      if (existing) return { created: false, data: view(db, existing) };
+      if (existing) return { created: false, data: view(db, existing, user) };
 
       if (transactionId === undefined && listing.status === 'archived') {
         conflict('LISTING_INACTIVE', 'This listing is archived.');
@@ -74,7 +79,7 @@ export function messageRoutes({ store, clock, identity }) {
       const conversation = { id: id('cnv'), listingId: listing.id, transactionId: transactionId ?? null,
         participantIds, createdAt: at, updatedAt: at };
       db.conversations.push(conversation);
-      return { created: true, data: view(db, conversation) };
+      return { created: true, data: view(db, conversation, user) };
     });
     res.status(result.created ? 201 : 200).json({ data: result.data });
   });
@@ -101,6 +106,17 @@ export function messageRoutes({ store, clock, identity }) {
       return row;
     });
     res.status(201).json({ data: message });
+  });
+
+  // Marks the other person's messages as read. My own messages do not change.
+  handle('patch', '/conversations/:id/read', async (req, res) => {
+    const data = await store.change(db => {
+      const { user, conversation } = open(req, db);
+      const at = clock().toISOString();
+      for (const row of unread(db, conversation, user)) row.readAt = at;
+      return view(db, conversation, user);
+    });
+    res.json({ data });
   });
 
   return router;

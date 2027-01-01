@@ -61,7 +61,7 @@ const schemas = {
   Review: object({ id: text, transactionId: text, listingId: text, authorId: text, providerId: text, ...reviewInput, ...audit }),
   Message: object(message),
   Conversation: object({ id: text, listingId: text, transactionId: nullable(text), participantIds: array(text),
-    listingTitle: text, lastMessage: nullable(object(message)), ...audit }),
+    listingTitle: text, lastMessage: nullable(object(message)), unreadCount: integer, ...audit }),
 };
 
 const startDate = '2026-12-20', endDate = '2026-12-22';
@@ -103,7 +103,7 @@ const examples = {
   Check: { available: false, requestedQuantity: 2, availableQuantity: 1, reason: 'INSUFFICIENT_CAPACITY' },
 };
 examples.Conversation = { id: 'cnv-001', listingId: 'lst-001', transactionId: null, participantIds: ['usr-021', 'usr-001'],
-  listingTitle: 'Camera', lastMessage: examples.Message, ...when };
+  listingTitle: 'Camera', lastMessage: examples.Message, unreadCount: 0, ...when };
 const errors = {
   400: 'BAD_REQUEST', 401: 'USER_REQUIRED, USER_NOT_FOUND', 403: 'FORBIDDEN', 404: 'NOT_FOUND',
   409: 'INSUFFICIENT_CAPACITY, SCHEDULE_CONFLICT, INVALID_STATUS_TRANSITION, ACTIVE_TRANSACTIONS_EXIST, DUPLICATE_REVIEW, LISTING_INACTIVE, AVAILABILITY_EXPIRED, AVAILABILITY_INACTIVE, INVALID_TRANSACTION_TIME, ACTIVE_LISTINGS_EXIST, AVAILABILITY_CAPACITY',
@@ -216,6 +216,8 @@ add('get', '/conversations/{id}/messages', 'Read messages', 'Message', { auth: t
   description: 'Participants only. Oldest first by default.' });
 add('post', '/conversations/{id}/messages', 'Send a message', 'Message', { auth: true,
   body: object({ text: message.text }, ['text']), input: { text: 'Is the camera free on Friday?' } });
+add('patch', '/conversations/{id}/read', 'Mark messages as read', 'Conversation', { auth: true,
+  description: 'Marks every message from the other participant as read and returns the conversation with unreadCount 0.' });
 
 export const openapi = { openapi: '3.0.3', info: { title: 'WM1 Project 2 API', version: '1.0.0',
   description: 'Local educational API. Prices are integer qapik. Pagination defaults to page 1, limit 20 and descending creation date with ascending ID tie-breaks. Fetch every page for complete statistics and matching.' },
