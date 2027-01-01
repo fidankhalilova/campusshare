@@ -6,6 +6,8 @@ import useCurrentUser from '../hooks/useCurrentUser.js'
 import Spinner from '../components/common/Spinner.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import ListingActions from '../components/listings/ListingActions.jsx'
+import AvailabilityManager from '../components/listings/AvailabilityManager.jsx'
 import { formatAzn } from '../utils/money.js'
 import { resolveImageUrl } from '../utils/images.js'
 
@@ -32,7 +34,8 @@ function availabilitySummary(listing) {
   return `Not requestable: no future availability period with free units${overdue}`
 }
 
-function ListingRow({ listing, currentUserId }) {
+function ListingRow({ listing, currentUserId, onChanged }) {
+  const [managing, setManaging] = useState(false)
   // Controls are shown only to the owner (M05.05). The API enforces this too (403).
   const isOwner = listing.providerId === currentUserId
   const canEdit = isOwner && listing.status !== 'archived'
@@ -67,10 +70,24 @@ function ListingRow({ listing, currentUserId }) {
             >
               Edit
             </Link>
+            <button
+              type="button"
+              onClick={() => setManaging((open) => !open)}
+              aria-expanded={managing}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+            >
+              {managing ? 'Close' : 'Manage'}
+            </button>
           </div>
         )}
       </div>
 
+      {canEdit && managing && (
+        <div className="mt-4 grid gap-4 border-t border-slate-200 pt-4">
+          <ListingActions listing={listing} onChanged={onChanged} />
+          <AvailabilityManager listing={listing} onChanged={onChanged} />
+        </div>
+      )}
     </li>
   )
 }
@@ -152,7 +169,7 @@ export default function MyListings() {
         ) : (
           <ul className="grid gap-3">
             {visible.map((listing) => (
-              <ListingRow key={listing.id} listing={listing} currentUserId={userId} />
+              <ListingRow key={listing.id} listing={listing} currentUserId={userId} onChanged={reload} />
             ))}
           </ul>
         )}
