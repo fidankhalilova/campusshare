@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 import ListingDetails from "./pages/ListingDetails";
 import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
+import BundlePlanner from "./pages/BundlePlanner";
 import TransactionDetails from "./pages/TransactionDetails";
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/transactions/:id" element={<TransactionDetails />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/bundle" element={<ComingSoon title="Bundle planner" />} />
+        <Route path="/bundle" element={<BundlePlanner />} />
         <Route path="/messages" element={<ComingSoon title="Messages" />} />
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { assetUrl } from "../../api/client";
 import { formatAzn } from "../../utils/money";
 
-export default function ListingCard({ listing, action }) {
+export default function ListingCard({ listing, action, footer }) {
   const {
     id,
     title,
@@ -12,8 +12,7 @@ export default function ListingCard({ listing, action }) {
     quantity,
     availableQuantity,
     attributes,
-    requestable,
-    footer
+    requestable
   } = listing;
 
   return (
