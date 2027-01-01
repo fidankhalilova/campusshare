@@ -4,6 +4,7 @@ import { FavouritesProvider } from "../../context/FavouritesContext";
 import { useUser } from "../../hooks/useUser";
 import { BundleProvider } from "../../context/BundleContext";
 import UserSwitcher from "./UserSwitcher";
+import { MessagesProvider } from "../../context/MessagesContext";
 
 const NAV_ITEMS = [
   { to: "/", label: "Discover" },
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
   { to: "/bundle", label: "Bundle", role: "consumer" },
   { to: "/dashboard", label: "Dashboard" },
   { to: "/profile", label: "Profile" },
+  { to: "/messages", label: "Messages" },
 ];
 
 // header links (tablet and desktop)
@@ -27,7 +29,7 @@ const drawerLinkClass = ({ isActive }) =>
     isActive ? "bg-blue-50 font-bold text-blue-700" : "text-gray-700"
   }`;
 
-export default function Layout() {
+function LayoutShell() {
   const { currentUser } = useUser();
   const links = NAV_ITEMS.filter(
     (item) => !item.role || currentUser.roles.includes(item.role),
@@ -62,7 +64,9 @@ export default function Layout() {
         return;
       }
       if (e.key !== "Tab" || !panelRef.current) return;
-      const focusable = panelRef.current.querySelectorAll("a[href], button:not([disabled]), select");
+      const focusable = panelRef.current.querySelectorAll(
+        "a[href], button:not([disabled]), select",
+      );
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -115,7 +119,16 @@ export default function Layout() {
           aria-controls="mobile-menu"
           className="order-2 ml-auto rounded p-2 hover:bg-gray-100 sm:hidden"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
@@ -129,7 +142,12 @@ export default function Layout() {
           className="order-3 hidden w-full flex-wrap gap-1 sm:flex lg:order-2 lg:w-auto lg:flex-1"
         >
           {links.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === "/"} className={linkClass}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={linkClass}
+            >
               {item.label}
             </NavLink>
           ))}
@@ -139,7 +157,11 @@ export default function Layout() {
       {/* phone: sidebar */}
       {menuOpen && (
         <div className="fixed inset-0 z-40 sm:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={closeMenu} aria-hidden="true" />
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={closeMenu}
+            aria-hidden="true"
+          />
           <div
             id="mobile-menu"
             ref={panelRef}
@@ -149,7 +171,9 @@ export default function Layout() {
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-5 overflow-y-auto bg-white p-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <span className="text-lg font-bold text-blue-700">CampusShare</span>
+              <span className="text-lg font-bold text-blue-700">
+                CampusShare
+              </span>
               <button
                 ref={closeButtonRef}
                 type="button"
@@ -157,14 +181,26 @@ export default function Layout() {
                 aria-label="Close menu"
                 className="rounded p-2 hover:bg-gray-100"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
             </div>
 
             <section aria-labelledby="menu-user-heading">
-              <h2 id="menu-user-heading" className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <h2
+                id="menu-user-heading"
+                className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >
                 Active user
               </h2>
               <UserSwitcher stacked />
@@ -174,7 +210,12 @@ export default function Layout() {
               <ul className="space-y-1">
                 {links.map((item) => (
                   <li key={item.to}>
-                    <NavLink to={item.to} end={item.to === "/"} className={drawerLinkClass} onClick={closeMenu}>
+                    <NavLink
+                      to={item.to}
+                      end={item.to === "/"}
+                      className={drawerLinkClass}
+                      onClick={closeMenu}
+                    >
                       {item.label}
                     </NavLink>
                   </li>
@@ -185,7 +226,11 @@ export default function Layout() {
         </div>
       )}
 
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl p-4 focus:outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl p-4 focus:outline-none"
+      >
         <FavouritesProvider key={currentUser.id} userId={currentUser.id}>
           <BundleProvider userId={currentUser.id}>
             <Outlet />
@@ -193,5 +238,14 @@ export default function Layout() {
         </FavouritesProvider>
       </main>
     </div>
+  );
+}
+
+export default function Layout() {
+  const { currentUser } = useUser();
+  return (
+    <MessagesProvider userId={currentUser.id}>
+      <LayoutShell />
+    </MessagesProvider>
   );
 }

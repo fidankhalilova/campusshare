@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import BundlePlanner from "./pages/BundlePlanner";
 import TransactionDetails from "./pages/TransactionDetails";
+import Messages from "./pages/Messages";
 
 export default function App() {
   return (
@@ -29,7 +30,8 @@ export default function App() {
         <Route path="/transactions/:id" element={<TransactionDetails />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/bundle" element={<BundlePlanner />} />
-        <Route path="/messages" element={<ComingSoon title="Messages" />} />
+        <Route path="/messages" element={<Messages />} />
+        <Route path="/messages/:conversationId" element={<Messages />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
