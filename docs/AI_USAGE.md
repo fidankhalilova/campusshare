@@ -31,3 +31,4 @@
 | 1 Dec 2027 / Nuran | Claude / listing form validation | Checked AZN-to-qəpik conversion, and field error mapping | Reviewed `ListingForm.jsx` and `listingForm.js`, ran `npm test`, and verified create, ownership guard, and capacity checks |
 | 1 Jan 2027 / Fidan | Claude / bundle selection (Bonus 1) | Drafted BundleContext, BundleTable, and BundlePeriodForm | Tested selection, persistence per user, quantity limits and date validation |
 | 1 Jan 2027 / Fidan | Claude / bundle availability and costs (Bonus 1) | Drafted useBundleCheck, and the updated planner | Tested available, fully booked, outside-period and error cases |
+| 1 Jan 2027 / Fidan | Claude / bundle submission (Bonus 1) | Drafted useBundleSubmit, and the planner wiring | Tested full success, double click, partial failure caused through the API, and backend down |
