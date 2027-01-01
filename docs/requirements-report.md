@@ -43,9 +43,16 @@ Status values: Complete, Partial, Incomplete. Last updated: Fri 1 Jan 2027 (Fida
 
 | ID | Requirement | Owner | Status | Notes |
 |---|---|---|---|---|
-| B1-CS01 to B1-CS07 | Resource Bundle Planner | Fidan | Incomplete | Planned. Frontend only, using the existing availability check and request endpoints. |
+| B1-CS01 | Select and remove multiple resources | Fidan | Complete | "Add to bundle" on cards, table with remove and quantity; saved per user in localStorage. |
+| B1-CS02 | Specify a common rental period | Fidan | Complete | One start and end date for all items, with validation (end on or after start, not in the past). |
+| B1-CS03 | Check availability of all selected resources | Fidan | Complete | One availability check per item, independent of the others. |
+| B1-CS04 | Identify unavailable resources | Fidan | Complete | Each row says why it is unavailable (booked, outside period, too long, own listing, error). |
+| B1-CS05 | Calculate individual and combined costs | Fidan | Complete | Price × days × quantity; tested with the project example (54 AZN). Costs are estimates. |
+| B1-CS06 | Submit separate ordinary requests in one frontend workflow | Fidan | Complete | One request per available item; transaction ids listed in the result. |
+| B1-CS07 | Handle complete and partial submission failures | Fidan | Complete | Summary and per-item reasons; failed items stay in the bundle. |
 | Bonus 2 | Item Passport (approved extension) | Nuran, Arturan, Fidan | Incomplete | Proposal submitted. Implementation starts only after explicit instructor approval. |
 | B3.01 to B3.10 | Provider-consumer messaging | Arturan (backend), Fidan (interface) | Incomplete | Planned. Waiting for the messaging backend. |
+
 
 ## Technical requirements: evidence from Fidan's code
 
