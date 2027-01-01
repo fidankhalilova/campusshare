@@ -1,18 +1,22 @@
+import { useId } from "react";
 import { useUser } from "../../hooks/useUser";
 
-export default function UserSwitcher() {
+export default function UserSwitcher({ stacked = false }) {
   const { users, currentUser, switchUser } = useUser();
+  const selectId = useId();
 
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="user-switcher" className="sr-only">
+    <div className={`flex w-full gap-2 ${stacked ? "flex-col" : "items-center"}`}>
+      <label htmlFor={selectId} className="sr-only">
         Active user
       </label>
       <select
-        id="user-switcher"
+        id={selectId}
         value={currentUser.id}
         onChange={(e) => switchUser(e.target.value)}
-        className="max-w-52 rounded border border-gray-300 bg-white px-2 py-1 text-sm"
+        className={`min-w-0 rounded border border-gray-300 bg-white px-2 py-2 text-sm ${
+          stacked ? "w-full" : "flex-1 sm:max-w-64 sm:flex-none lg:py-1"
+        }`}
       >
         {users.map((u) => (
           <option key={u.id} value={u.id}>
