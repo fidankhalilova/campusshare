@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getConversations, totalUnread } from "../api/messages";
+import { getConversations } from "../api/messages";
 import { MessagesContext } from "./messagesContextValue";
 
 const NONE = [];
