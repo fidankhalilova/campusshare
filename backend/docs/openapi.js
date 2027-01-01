@@ -42,6 +42,8 @@ const derived = { availableQuantity: integer, requestable: bool, expired: bool, 
 const requestInput = { listingId: text, availabilityId: text, quantity: positive, consumerNote: nullable(text),
   requestDetails: object({ ...dates, arrangement, offeredSkillId: text, learningObjectives: text, pickupNote: text }) };
 const reviewInput = { rating, comment: nullable(text) };
+const message = { id: text, conversationId: text, senderId: text, text: { ...text, minLength: 1, maxLength: 2000 },
+  createdAt: timestamp, readAt: nullable(timestamp) };
 const schemas = {
   Error: object({ error: object({ code: text, message: text, details: { type: 'object', additionalProperties: true } }, ['code', 'message']) }, ['error']),
   User: object({ id: text, ...userInput, email: text, roles: array(choice('consumer', 'provider')), ...audit }),
@@ -57,6 +59,9 @@ const schemas = {
       ...times, skillId: text, durationMinutes: positive, sessionMode, originalPrice: positive, collectionLocation: text, pickupLocation: text }),
     statusHistory: array(object({ status, changedBy: text, changedAt: timestamp, reason: nullable(text) })) }),
   Review: object({ id: text, transactionId: text, listingId: text, authorId: text, providerId: text, ...reviewInput, ...audit }),
+  Message: object(message),
+  Conversation: object({ id: text, listingId: text, transactionId: nullable(text), participantIds: array(text),
+    listingTitle: text, lastMessage: nullable(object(message)), ...audit }),
 };
 
 const startDate = '2026-12-20', endDate = '2026-12-22';
@@ -93,8 +98,12 @@ const examples = {
   Skill: { id: 'skl-001', name: 'JavaScript basics', categoryId: 'cat-001', description: 'JavaScript practice' },
   Review: { id: 'rev-001', transactionId: 'txn-001', listingId: 'lst-001', authorId: 'usr-021',
     providerId: 'usr-001', rating: 5, comment: 'Excellent', ...when },
+  Message: { id: 'msg-001', conversationId: 'cnv-001', senderId: 'usr-021', text: 'Is the camera free on Friday?',
+    createdAt: when.createdAt, readAt: null },
   Check: { available: false, requestedQuantity: 2, availableQuantity: 1, reason: 'INSUFFICIENT_CAPACITY' },
 };
+examples.Conversation = { id: 'cnv-001', listingId: 'lst-001', transactionId: null, participantIds: ['usr-021', 'usr-001'],
+  listingTitle: 'Camera', lastMessage: examples.Message, ...when };
 const errors = {
   400: 'BAD_REQUEST', 401: 'USER_REQUIRED, USER_NOT_FOUND', 403: 'FORBIDDEN', 404: 'NOT_FOUND',
   409: 'INSUFFICIENT_CAPACITY, SCHEDULE_CONFLICT, INVALID_STATUS_TRANSITION, ACTIVE_TRANSACTIONS_EXIST, DUPLICATE_REVIEW, LISTING_INACTIVE, AVAILABILITY_EXPIRED, AVAILABILITY_INACTIVE, INVALID_TRANSACTION_TIME, ACTIVE_LISTINGS_EXIST, AVAILABILITY_CAPACITY',
@@ -196,6 +205,17 @@ add('post', '/reviews', 'Review a completed transaction', 'Review', { auth: true
   input: { transactionId: 'txn-001', rating: 5, comment: 'Excellent' }, description: 'Consumer only. One review per completed transaction.' });
 add('patch', '/reviews/{id}', 'Edit own review', 'Review', { auth: true, body: object(reviewInput), input: { rating: 4 },
   output: { ...examples.Review, rating: 4 } });
+add('get', '/conversations', 'Browse own conversations', 'Conversation', { auth: true, list: 'page', filter: page,
+  description: 'Newest activity first.' });
+add('get', '/conversations/{id}', 'Read own conversation', 'Conversation', { auth: true });
+add('post', '/conversations', 'Start or reopen a conversation', 'Conversation', { auth: true,
+  body: object({ listingId: text, transactionId: text }), input: { listingId: 'lst-001' },
+  output: { ...examples.Conversation, lastMessage: null },
+  description: 'Send exactly one of listingId or transactionId. Returns 200 with the existing conversation when there is one. Providers cannot start a conversation about their own listing, but both participants can use a transaction.' });
+add('get', '/conversations/{id}/messages', 'Read messages', 'Message', { auth: true, list: 'page', filter: page,
+  description: 'Participants only. Oldest first by default.' });
+add('post', '/conversations/{id}/messages', 'Send a message', 'Message', { auth: true,
+  body: object({ text: message.text }, ['text']), input: { text: 'Is the camera free on Friday?' } });
 
 export const openapi = { openapi: '3.0.3', info: { title: 'WM1 Project 2 API', version: '1.0.0',
   description: 'Local educational API. Prices are integer qapik. Pagination defaults to page 1, limit 20 and descending creation date with ascending ID tie-breaks. Fetch every page for complete statistics and matching.' },
