@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { FavouritesProvider } from "../../context/FavouritesContext";
 import { useUser } from "../../hooks/useUser";
+import { BundleProvider } from "../../context/BundleContext";
 import UserSwitcher from "./UserSwitcher";
 
 const NAV_ITEMS = [
@@ -9,6 +10,7 @@ const NAV_ITEMS = [
   { to: "/favourites", label: "Favourites", role: "consumer" },
   { to: "/my-listings", label: "My listings", role: "provider" },
   { to: "/transactions", label: "Transactions" },
+  { to: "/bundle", label: "Bundle", role: "consumer" },
   { to: "/dashboard", label: "Dashboard" },
   { to: "/profile", label: "Profile" },
 ];
@@ -185,7 +187,9 @@ export default function Layout() {
 
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl p-4 focus:outline-none">
         <FavouritesProvider key={currentUser.id} userId={currentUser.id}>
-          <Outlet />
+          <BundleProvider userId={currentUser.id}>
+            <Outlet />
+          </BundleProvider>
         </FavouritesProvider>
       </main>
     </div>

@@ -23,3 +23,16 @@ export function formatDayLabel(iso) {
     timeZone: "UTC",
   });
 }
+
+export function inclusiveDays(startDate, endDate) {
+    if (!startDate || !endDate) return 0;
+    const days = (toMs(endDate) - toMs(startDate)) / DAY + 1;
+    return Number.isFinite(days) && days >= 1 ? days : 0;
+}
+
+export function validatePeriod(startDate, endDate, today = todayISO()) {
+    if (!startDate || !endDate) return "Choose a start and an end date.";
+    if (endDate < startDate) return "The end date must be on or after the start date.";
+    if (startDate < today) return "The rental cannot start in the past.";
+    return null;
+}

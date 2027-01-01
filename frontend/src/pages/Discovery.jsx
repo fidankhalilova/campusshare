@@ -6,6 +6,7 @@ import Spinner from "../components/common/Spinner";
 import ErrorMessage from "../components/common/ErrorMessage";
 import EmptyState from "../components/common/EmptyState";
 import Pagination from "../components/common/Pagination";
+import BundleButton from "../components/bundle/BundleButton";
 import { useFetch } from "../hooks/useFetch";
 import { useEffect } from "react";
 import { useListingFilters } from "../hooks/useListingFilters";
@@ -51,7 +52,7 @@ export default function Discovery() {
         <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
           {listings.map((listing) => (
             <li key={listing.id}>
-              <ListingCard listing={listing} action={<FavouriteButton listingId={listing.id} />} />
+              <ListingCard listing={listing} action={<FavouriteButton listingId={listing.id} />} footer={<BundleButton listing={listing} />} />
             </li>
           ))}
         </ul>
