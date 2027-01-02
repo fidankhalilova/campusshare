@@ -5,6 +5,7 @@ import ErrorMessage from "../components/common/ErrorMessage";
 import Money from "../components/common/Money";
 import Spinner from "../components/common/Spinner";
 import StatusBadge from "../components/common/StatusBadge";
+import StartConversation from "../components/messages/StartConversation";
 import OverdueLabel from "../components/transactions/OverdueLabel";
 import StatusHistory from "../components/transactions/StatusHistory";
 import TransactionActions from "../components/transactions/TransactionActions";
@@ -17,7 +18,7 @@ import NotFound from "./NotFound";
 
 export default function TransactionDetails() {
   const { id } = useParams();
-  const { users } = useUser();
+  const { currentUser, users } = useUser();
   const { data: transaction, loading, error, refetch } = useFetch(`/transactions/${id}`);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -45,6 +46,9 @@ export default function TransactionDetails() {
   const { startDate, endDate } = transaction.requestDetails;
   const provider = users.find((user) => user.id === transaction.providerId);
   const consumer = users.find((user) => user.id === transaction.consumerId);
+  // The message goes to the other side of the transaction.
+  const isConsumer = currentUser.id === transaction.consumerId;
+  const otherUserId = isConsumer ? transaction.providerId : transaction.consumerId;
 
   return (
     <section>
@@ -58,6 +62,14 @@ export default function TransactionDetails() {
 
       <ErrorMessage title="The status was not changed" message={actionError} className="mb-4" />
       <TransactionActions transaction={transaction} saving={saving} onAction={changeStatus} />
+
+      <div className="mb-4">
+        <StartConversation
+          transactionId={transaction.id}
+          otherUserId={otherUserId}
+          label={isConsumer ? "Message the provider" : "Message the consumer"}
+        />
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-gray-200 bg-white p-4">
