@@ -5,6 +5,7 @@ import { useUser } from "../../hooks/useUser";
 import { BundleProvider } from "../../context/BundleContext";
 import UserSwitcher from "./UserSwitcher";
 import { MessagesProvider } from "../../context/MessagesContext";
+import { useMessages } from "../../hooks/useMessages";
 
 const NAV_ITEMS = [
   { to: "/", label: "Discover" },
@@ -29,8 +30,24 @@ const drawerLinkClass = ({ isActive }) =>
     isActive ? "bg-blue-50 font-bold text-blue-700" : "text-gray-700"
   }`;
 
+function NavLabel({ item }) {
+  const { unreadCount } = useMessages();
+  return (
+    <>
+      {item.label}
+      {item.to === "/messages" && unreadCount > 0 && (
+        <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">
+          <span aria-hidden="true">{unreadCount}</span>
+          <span className="sr-only"> unread messages</span>
+        </span>
+      )}
+    </>
+  );
+}
+
 function LayoutShell() {
   const { currentUser } = useUser();
+  const { unreadCount } = useMessages();
   const links = NAV_ITEMS.filter(
     (item) => !item.role || currentUser.roles.includes(item.role),
   );
@@ -117,7 +134,7 @@ function LayoutShell() {
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          className="order-2 ml-auto rounded p-2 hover:bg-gray-100 sm:hidden"
+          className="order-2 ml-auto rounded p-2 hover:bg-gray-100 sm:hidden relative"
         >
           <svg
             width="24"
@@ -131,6 +148,11 @@ function LayoutShell() {
           >
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
+          {unreadCount > 0 && (
+            <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-600">
+              <span className="sr-only">{unreadCount} unread messages</span>
+            </span>
+          )}
         </button>
 
         {/* tablet and desktop: switcher and nav in the header */}
@@ -148,7 +170,7 @@ function LayoutShell() {
               end={item.to === "/"}
               className={linkClass}
             >
-              {item.label}
+              <NavLabel item={item} />
             </NavLink>
           ))}
         </nav>
@@ -216,7 +238,7 @@ function LayoutShell() {
                       className={drawerLinkClass}
                       onClick={closeMenu}
                     >
-                      {item.label}
+                      <NavLabel item={item} />
                     </NavLink>
                   </li>
                 ))}
