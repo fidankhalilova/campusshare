@@ -9,6 +9,10 @@ import AvailabilityList from '../components/listings/AvailabilityList.jsx'
 import FavouriteButton from '../components/listings/FavouriteButton.jsx'
 import { formatAzn } from '../utils/money.js'
 import { resolveImageUrl } from '../utils/images.js'
+import AvailabilityGrid from '../components/listings/AvailabilityGrid'
+import ListingReviews from '../components/reviews/ListingReviews'
+import StartConversation from '../components/messages/StartConversation'
+import BundleButton from '../components/bundle/BundleButton'
 
 // Route: /listings/:id (M03.01, M03.02, M03.04, M03.05, CS09).
 // Works from a direct URL or refresh because it loads everything from the id in the URL.
@@ -179,6 +183,21 @@ export default function ListingDetails() {
         <h2 className="mb-2 text-lg font-semibold">Availability</h2>
         <AvailabilityList periods={periods} />
       </section>
-    </article>
-  )
+      <section className="mt-6">
+        <h2 className="mb-2 text-lg font-semibold">Calendar</h2>
+        <AvailabilityGrid listingId={listing.id} capacity={listing.quantity} />
+      </section>
+
+      {!isOwner && currentUser && (
+        <div className="mt-6 flex flex-wrap gap-3">
+        <StartConversation listingId={listing.id} otherUserId={listing.providerId} label="Message the owner" />
+        <BundleButton listing={listing} />
+    </div>
+)}
+
+    <section className="mt-6">
+      <ListingReviews listingId={listing.id} />
+    </section>
+  </article>
+)
 }
